@@ -4,6 +4,8 @@ import com.example.assistentparla.data.Opcio
 import com.example.assistentparla.data.arrel
 import com.example.assistentparla.data.construeixFrase
 import com.example.assistentparla.data.opcionsDePagina
+import com.example.assistentparla.data.primerPas
+import com.example.assistentparla.data.situacionsDeNivell
 import com.example.assistentparla.data.situacions
 import com.example.assistentparla.data.totalPagines
 import com.example.assistentparla.data.trobaOpcio
@@ -88,5 +90,29 @@ class ArbreTest {
         assertEquals(2, totalPagines(arrel))
         assertEquals(6, opcionsDePagina(arrel, 0).size)
         assertEquals(arrel.size - 6, opcionsDePagina(arrel, 1).size)
+    }
+
+    @Test
+    fun lesOpcionsAmbNumeroTenenUnitat() {
+        for (opcio in opcionsFinals(arrel)) {
+            if (opcio.necessitaQuantitat()) {
+                assertTrue("Falta la unitat de ${opcio.id}", opcio.unitat != "")
+                assertTrue("La pregunta de ${opcio.id} no porta el número", opcio.pregunta.contains("{quantitat}"))
+            }
+        }
+    }
+
+    @Test
+    fun totsElsNivellsTenenSituacions() {
+        for (nivell in 1..3) {
+            assertTrue(situacionsDeNivell(nivell).isNotEmpty())
+        }
+        assertEquals(situacions.size, (1..3).sumOf { situacionsDeNivell(it).size })
+    }
+
+    @Test
+    fun laPistaEsLaPrimeraCategoria() {
+        assertEquals("Necessitats", primerPas("necessitats.ajuda.persiana.pujar"))
+        assertEquals("", primerPas("inventat"))
     }
 }

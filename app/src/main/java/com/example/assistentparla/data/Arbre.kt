@@ -8,6 +8,11 @@ private fun opcioFinal(id: String, text: String, afirmacio: String, pregunta: St
     return Opcio(id = id, text = text, afirmacio = afirmacio, pregunta = pregunta)
 }
 
+// Crea una opció final que demana un número abans de fer la frase
+private fun opcioNumero(id: String, text: String, unitat: String, afirmacio: String, pregunta: String): Opcio {
+    return Opcio(id = id, text = text, afirmacio = afirmacio, pregunta = pregunta, unitat = unitat)
+}
+
 // Crea una opció que té altres opcions a dins
 private fun grup(id: String, text: String, vararg fills: Opcio): Opcio {
     return Opcio(id = id, text = text, fills = fills.toList())
@@ -108,19 +113,53 @@ val arrel = listOf(
             "habitatges", "Habitatges",
             grup(
                 "lloguer", "Lloguer",
-                opcioFinal(
-                    "preu", "Preu",
+                opcioNumero(
+                    "preu", "Preu", "euros al mes",
                     "Vull llogar aquest habitatge per {quantitat} euros al mes.",
                     "Vols llogar aquest habitatge per {quantitat} euros al mes?"
                 ),
                 opcioFinal("visita", "Visita", "T'ensenyo l'habitatge.", "Vols veure l'habitatge?"),
                 opcioFinal("contracte", "Contracte", "Hem de signar el contracte.", "Vols signar el contracte?"),
-                opcioFinal("fianca", "Fiança", "Cal pagar una fiança.", "Pots pagar la fiança?")
+                opcioNumero(
+                    "fianca", "Fiança", "mesos",
+                    "La fiança és de {quantitat} mesos.",
+                    "Pots pagar {quantitat} mesos de fiança?"
+                ),
+                opcioFinal("claus", "Claus", "Aquí tens les claus.", "Tens les claus?"),
+                opcioFinal("disponible", "Disponible", "L'habitatge està disponible.", "L'habitatge està disponible?")
             ),
-            opcioFinal(
-                "venda", "Venda",
+            opcioNumero(
+                "venda", "Venda", "euros",
                 "Vull vendre aquest habitatge per {quantitat} euros.",
                 "Vols comprar aquest habitatge per {quantitat} euros?"
+            ),
+            grup(
+                "descripcio", "Com és",
+                opcioNumero(
+                    "habitacions", "Habitacions", "habitacions",
+                    "L'habitatge té {quantitat} habitacions.",
+                    "Vols un habitatge amb {quantitat} habitacions?"
+                ),
+                opcioNumero(
+                    "banys", "Banys", "banys",
+                    "L'habitatge té {quantitat} banys.",
+                    "Necessites {quantitat} banys?"
+                ),
+                opcioNumero(
+                    "metres", "Metres", "metres quadrats",
+                    "L'habitatge fa {quantitat} metres quadrats.",
+                    "Vols un habitatge de {quantitat} metres quadrats?"
+                ),
+                opcioFinal("moblat", "Moblat", "L'habitatge està moblat.", "El vols moblat?"),
+                opcioFinal("terrassa", "Terrassa", "L'habitatge té terrassa.", "Vols un habitatge amb terrassa?"),
+                opcioFinal("garatge", "Garatge", "L'habitatge té garatge.", "Necessites garatge?")
+            ),
+            grup(
+                "opinio", "La meva opinió",
+                opcioFinal("bo", "Bon preu", "Aquest és un bon preu.", "Et sembla un bon preu?"),
+                opcioFinal("car", "Massa car", "Aquest preu és massa car.", "Et sembla massa car?"),
+                opcioFinal("barat", "Massa barat", "Aquest preu és massa barat.", "Et sembla massa barat?"),
+                opcioFinal("pensar", "Ho he de pensar", "Ho he de pensar.", "Ho vols pensar?")
             )
         ),
         grup(
@@ -130,7 +169,22 @@ val arrel = listOf(
             opcioFinal("trucar", "Trucar", "Et trucaré més tard.", "Et puc trucar més tard?"),
             opcioFinal("repetir", "No t'he entès", "No t'he entès.", "Ho pots repetir?"),
             opcioFinal("gracies", "Gràcies", "Gràcies.", "Necessites alguna cosa més?"),
-            opcioFinal("adeu", "Adéu", "Adéu, fins aviat.", "Ens veiem un altre dia?")
+            opcioFinal("adeu", "Adéu", "Adéu, fins aviat.", "Ens veiem un altre dia?"),
+            opcioFinal("escriure", "Escriure-ho", "T'ho escric en un paper.", "M'ho pots escriure?"),
+            opcioFinal("parlar", "Tinc dificultats per parlar", "Tinc dificultats per parlar. Faig servir aquesta aplicació.", "Pots tenir paciència amb mi?")
+        ),
+        grup(
+            "cites", "Cites",
+            opcioFinal("avui", "Avui", "Podem quedar avui.", "Podem quedar avui?"),
+            opcioFinal("dema", "Demà", "Podem quedar demà.", "Podem quedar demà?"),
+            opcioFinal("mati", "Al matí", "Millor al matí.", "Et va bé al matí?"),
+            opcioFinal("tarda", "A la tarda", "Millor a la tarda.", "Et va bé a la tarda?"),
+            opcioNumero(
+                "hora", "A una hora", "hores",
+                "Quedem a les {quantitat}.",
+                "Et va bé a les {quantitat}?"
+            ),
+            opcioFinal("cancelar", "Anul·lar", "He d'anul·lar la cita.", "Podem canviar la cita?")
         )
     ),
     grup(
@@ -249,14 +303,18 @@ val respostesRapides = listOf(
     Opcio("nosap", "No ho sé")
 )
 
-// Situacions per entrenar, de més fàcils a més difícils
+// Situacions per entrenar. Nivell 1 = un o dos passos, nivell 3 = recorreguts llargs.
 val situacions = listOf(
-    Situacio("Estàs trista.", "emocions.tristesa"),
-    Situacio("Tens gana.", "necessitats.gana"),
-    Situacio("Vols anar al lavabo.", "anar.interior.lavabo"),
-    Situacio("Et fa mal el cap.", "salut.dolor.cap"),
-    Situacio("Vols que algú pugi la persiana.", "necessitats.ajuda.persiana.pujar"),
-    Situacio("Vols llogar un habitatge a un client.", "treball.habitatges.lloguer.preu")
+    Situacio("Estàs trista.", "emocions.tristesa", 1),
+    Situacio("Tens gana.", "necessitats.gana", 1),
+    Situacio("Tens fred.", "necessitats.temperatura.fred", 1),
+    Situacio("Vols anar al lavabo.", "anar.interior.lavabo", 2),
+    Situacio("Et fa mal el cap.", "salut.dolor.cap", 2),
+    Situacio("Vols trucar a la teva mare.", "familia.trucar.mare", 2),
+    Situacio("Saludes un client.", "treball.clients.salutar", 2),
+    Situacio("Vols que algú pugi la persiana.", "necessitats.ajuda.persiana.pujar", 3),
+    Situacio("Vols anar a dinar a un restaurant amb algú.", "menjar.fora.restaurant.companyia", 3),
+    Situacio("Dius a un client el preu del lloguer.", "treball.habitatges.lloguer.preu", 3)
 )
 
 // La ruta és la llista d'ids separats per punts, per exemple "menjar.fora.restaurant"
@@ -295,4 +353,18 @@ fun opcionsDePagina(opcions: List<Opcio>, pagina: Int): List<Opcio> {
 fun construeixFrase(opcio: Opcio, esPregunta: Boolean, quantitat: String): String {
     val frase = if (esPregunta) opcio.pregunta else opcio.afirmacio
     return frase.replace("{quantitat}", quantitat)
+}
+
+// Situacions d'un nivell concret
+fun situacionsDeNivell(nivell: Int): List<Situacio> {
+    return situacions.filter { it.nivell == nivell }
+}
+
+// Opció principal per on comença la ruta (per donar una pista a l'entrenament)
+fun primerPas(ruta: String): String {
+    val cami = trobaCami(ruta)
+    if (cami.isEmpty()) {
+        return ""
+    }
+    return cami.first().text
 }

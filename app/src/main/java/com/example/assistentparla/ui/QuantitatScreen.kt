@@ -1,13 +1,12 @@
 package com.example.assistentparla.ui
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Text
@@ -18,78 +17,89 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.example.assistentparla.data.situacions
-import com.example.assistentparla.ui.theme.GrisClar
-import com.example.assistentparla.ui.theme.VerdFosc
-import com.example.assistentparla.ui.theme.VermellFosc
+import com.example.assistentparla.data.trobaCami
+import com.example.assistentparla.ui.theme.Blanc
+import com.example.assistentparla.ui.theme.TextFosc
+import com.example.assistentparla.ui.theme.TextSuau
+import com.example.assistentparla.ui.theme.Verd
+import com.example.assistentparla.ui.theme.Vermell
+import com.example.assistentparla.ui.theme.colorCategoria
 
 // Màxim de xifres que es poden escriure
 const val MAX_XIFRES = 6
 
-// Pantalla per escriure un número (per exemple el preu d'un lloguer)
+// Pantalla per escriure un número (preu, habitacions, metres, hora...)
 @Composable
 fun QuantitatScreen(
+    ruta: String,
     situacio: Int,
     onFet: (String) -> Unit,
     onEnrere: () -> Unit,
-    onNou: () -> Unit
+    onNou: () -> Unit,
+    onTornaPas: (Int) -> Unit
 ) {
     var quantitat by rememberSaveable { mutableStateOf("") }
+    val cami = trobaCami(ruta)
+    val unitat = if (cami.isEmpty()) "" else cami.last().unitat
+    val color = if (cami.isEmpty()) Blanc else colorCategoria(cami.first().id)
     val situacioActual = situacions.getOrNull(situacio)
 
     PantallaBase {
         BarraSuperior(
             onEnrere = onEnrere,
-            textDreta = if (situacioActual != null) "Sortir" else "Nou missatge",
+            textDreta = if (situacioActual != null) "Sortir" else "Inici",
             onDreta = onNou
         )
 
         if (situacioActual != null) {
-            BannerSituacio(situacioActual.text)
+            BannerSituacio(situacioActual)
         }
 
-        Text(
-            text = "Quants euros?",
-            fontSize = 26.sp,
-            fontWeight = FontWeight.Bold,
-            color = Color.Black
-        )
+        CamiSeleccionat(cami) { i -> onTornaPas(cami.size - i) }
 
-        // Número que s'ha escrit fins ara
+        Titol("Escriu el número")
+
+        // Número que s'ha escrit fins ara, amb la unitat al costat
         Card(
             modifier = Modifier.fillMaxWidth(),
-            colors = CardDefaults.cardColors(containerColor = GrisClar)
+            shape = RoundedCornerShape(24.dp),
+            colors = CardDefaults.cardColors(containerColor = Blanc)
         ) {
-            Box(
+            Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(16.dp),
-                contentAlignment = Alignment.Center
+                    .padding(20.dp),
+                horizontalArrangement = Arrangement.Center,
+                verticalAlignment = Alignment.Bottom
             ) {
                 Text(
                     text = if (quantitat == "") "0" else quantitat,
-                    fontSize = 48.sp,
+                    fontSize = mida(48),
                     fontWeight = FontWeight.Bold,
-                    color = Color.Black
+                    color = TextFosc
+                )
+                Text(
+                    text = "  $unitat",
+                    fontSize = mida(22),
+                    color = TextSuau
                 )
             }
         }
 
-        // Teclat amb els números del 1 al 9
+        // Teclat: 1-9 i a baix Esborra, 0 i Fet
         Column(
             modifier = Modifier.weight(1f),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
+            verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             for (fila in 0 until 3) {
                 Row(
                     modifier = Modifier
                         .weight(1f)
                         .fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     for (columna in 0 until 3) {
                         val xifra = (fila * 3 + columna + 1).toString()
@@ -103,18 +113,19 @@ fun QuantitatScreen(
                             modifier = Modifier
                                 .weight(1f)
                                 .fillMaxHeight(),
-                            midaText = 32.sp
+                            colorFons = color,
+                            colorText = TextFosc,
+                            midaText = 30
                         )
                     }
                 }
             }
 
-            // Última fila: esborrar, el 0 i acabar
             Row(
                 modifier = Modifier
                     .weight(1f)
                     .fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 BotoGran(
                     text = "Esborra",
@@ -122,8 +133,8 @@ fun QuantitatScreen(
                     modifier = Modifier
                         .weight(1f)
                         .fillMaxHeight(),
-                    colorFons = VermellFosc,
-                    midaText = 20.sp
+                    colorFons = Vermell,
+                    midaText = 18
                 )
                 BotoGran(
                     text = "0",
@@ -136,7 +147,9 @@ fun QuantitatScreen(
                     modifier = Modifier
                         .weight(1f)
                         .fillMaxHeight(),
-                    midaText = 32.sp
+                    colorFons = color,
+                    colorText = TextFosc,
+                    midaText = 30
                 )
                 BotoGran(
                     text = "Fet",
@@ -144,8 +157,7 @@ fun QuantitatScreen(
                     modifier = Modifier
                         .weight(1f)
                         .fillMaxHeight(),
-                    colorFons = VerdFosc,
-                    midaText = 24.sp,
+                    colorFons = Verd,
                     enabled = quantitat != ""
                 )
             }

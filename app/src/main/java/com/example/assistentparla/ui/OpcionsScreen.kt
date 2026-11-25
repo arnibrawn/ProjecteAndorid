@@ -1,33 +1,31 @@
 package com.example.assistentparla.ui
 
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.sp
 import com.example.assistentparla.data.Opcio
 import com.example.assistentparla.data.arrel
 import com.example.assistentparla.data.opcionsDePagina
 import com.example.assistentparla.data.situacions
 import com.example.assistentparla.data.totalPagines
 import com.example.assistentparla.data.trobaCami
-import com.example.assistentparla.ui.theme.GrisFosc
+import com.example.assistentparla.ui.theme.colorCategoria
 
 // Pantalla que serveix per a totes les categories i subcategories.
 // La ruta diu on som. Amb la ruta "inici" es mostren les opcions principals
 // (s'utilitza a l'entrenament).
+// onTornaPas rep quantes pantalles s'han de tirar enrere.
 @Composable
 fun OpcionsScreen(
     ruta: String,
     situacio: Int,
     onOpcio: (Opcio) -> Unit,
     onEnrere: () -> Unit,
-    onNou: () -> Unit
+    onNou: () -> Unit,
+    onTornaPas: (Int) -> Unit
 ) {
     val cami = trobaCami(ruta)
     val opcions = if (cami.isEmpty()) arrel else cami.last().fills
@@ -40,35 +38,30 @@ fun OpcionsScreen(
     PantallaBase {
         BarraSuperior(
             onEnrere = onEnrere,
-            textDreta = if (situacioActual != null) "Sortir" else "Nou missatge",
+            textDreta = if (situacioActual != null) "Sortir" else "Inici",
             onDreta = onNou
         )
 
         if (situacioActual != null) {
-            BannerSituacio(situacioActual.text)
+            BannerSituacio(situacioActual)
         }
 
-        // Camí que ha triat fins ara, per saber on és
-        Text(
-            text = if (cami.isEmpty()) "Què vols dir?" else cami.joinToString(" › ") { it.text },
-            fontSize = 26.sp,
-            fontWeight = FontWeight.Bold,
-            color = Color.Black
-        )
+        // Tocant un pas del camí es torna a la pantalla on es va triar
+        CamiSeleccionat(cami) { i -> onTornaPas(cami.size - i) }
 
+        Titol(if (cami.isEmpty()) "Què vols dir?" else cami.last().text)
+
+        // Dins d'una categoria tots els botons tenen el color de la categoria.
+        // A les opcions principals cada botó té el seu.
         GraellaOpcions(
             opcions = opcionsDePagina(opcions, pagina),
+            colorDe = { opcio ->
+                if (cami.isEmpty()) colorCategoria(opcio.id) else colorCategoria(cami.first().id)
+            },
             onOpcio = onOpcio,
             modifier = Modifier.weight(1f)
         )
 
-        if (total > 1) {
-            Text(
-                text = "Pantalla ${pagina + 1} de $total",
-                fontSize = 16.sp,
-                color = GrisFosc
-            )
-            BotoCap(onClick = { pagina = (pagina + 1) % total })
-        }
+        BotoCap(pagina, total) { pagina = (pagina + 1) % total }
     }
 }
