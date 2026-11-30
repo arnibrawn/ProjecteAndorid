@@ -4,11 +4,9 @@ import com.example.assistentparla.data.Opcio
 import com.example.assistentparla.data.arrel
 import com.example.assistentparla.data.construeixFrase
 import com.example.assistentparla.data.opcionsDePagina
-import com.example.assistentparla.data.situacions
 import com.example.assistentparla.data.totalPagines
 import com.example.assistentparla.data.trobaOpcio
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -47,15 +45,6 @@ class ArbreTest {
     @Test
     fun elsIdsNoEsRepeteixenDinsDeLaMateixaLlista() {
         assertTrue(!idsRepetits(arrel))
-    }
-
-    @Test
-    fun lesSituacionsApuntenAOpcionsFinals() {
-        for (situacio in situacions) {
-            val opcio = trobaOpcio(situacio.ruta)
-            assertNotNull("No existeix la ruta ${situacio.ruta}", opcio)
-            assertTrue(opcio!!.esFinal())
-        }
     }
 
     @Test

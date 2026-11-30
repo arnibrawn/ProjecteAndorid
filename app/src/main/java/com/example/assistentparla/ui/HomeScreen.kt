@@ -26,16 +26,13 @@ import com.example.assistentparla.ui.theme.VermellFosc
 @Composable
 fun HomeScreen(
     onOpcio: (Opcio) -> Unit,
-    onResposta: (Opcio) -> Unit,
-    onEntrenament: () -> Unit
+    onResposta: (Opcio) -> Unit
 ) {
     // Pantalla en la que estem (0 és la primera)
     var pagina by rememberSaveable { mutableStateOf(0) }
     val total = totalPagines(arrel)
 
     PantallaBase {
-        BarraSuperior(onEnrere = null, textDreta = "Entrenament", onDreta = onEntrenament)
-
         Text(
             text = "Què vols dir?",
             fontSize = 28.sp,

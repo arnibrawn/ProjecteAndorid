@@ -13,8 +13,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -29,7 +27,6 @@ import com.example.assistentparla.data.Opcio
 import com.example.assistentparla.ui.theme.Ambre
 import com.example.assistentparla.ui.theme.BlauFosc
 import com.example.assistentparla.ui.theme.GrisFosc
-import com.example.assistentparla.ui.theme.GrocClar
 
 // Pantalla base: totes les pantalles tenen el mateix marge i la mateixa estructura
 @Composable
@@ -99,23 +96,6 @@ fun BarraSuperior(
         } else {
             Spacer(modifier = Modifier.weight(1f))
         }
-    }
-}
-
-// Quadre groc que mostra la situació quan estem entrenant
-@Composable
-fun BannerSituacio(text: String) {
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(containerColor = GrocClar)
-    ) {
-        Text(
-            text = "Situació: $text",
-            modifier = Modifier.padding(16.dp),
-            fontSize = 22.sp,
-            fontWeight = FontWeight.Bold,
-            color = Color.Black
-        )
     }
 }
 

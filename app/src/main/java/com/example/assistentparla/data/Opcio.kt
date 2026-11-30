@@ -19,9 +19,3 @@ data class Opcio(
         return afirmacio.contains("{quantitat}")
     }
 }
-
-// Situació de l'entrenament: el que ha de dir i el recorregut correcte
-data class Situacio(
-    val text: String,
-    val ruta: String
-)

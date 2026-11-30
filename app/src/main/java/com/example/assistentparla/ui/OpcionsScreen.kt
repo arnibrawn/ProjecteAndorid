@@ -11,46 +11,33 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 import com.example.assistentparla.data.Opcio
-import com.example.assistentparla.data.arrel
 import com.example.assistentparla.data.opcionsDePagina
-import com.example.assistentparla.data.situacions
 import com.example.assistentparla.data.totalPagines
 import com.example.assistentparla.data.trobaCami
 import com.example.assistentparla.ui.theme.GrisFosc
 
 // Pantalla que serveix per a totes les categories i subcategories.
-// La ruta diu on som. Amb la ruta "inici" es mostren les opcions principals
-// (s'utilitza a l'entrenament).
+// La ruta diu on som (per exemple "menjar.fora").
 @Composable
 fun OpcionsScreen(
     ruta: String,
-    situacio: Int,
     onOpcio: (Opcio) -> Unit,
     onEnrere: () -> Unit,
     onNou: () -> Unit
 ) {
     val cami = trobaCami(ruta)
-    val opcions = if (cami.isEmpty()) arrel else cami.last().fills
-    val situacioActual = situacions.getOrNull(situacio)
+    val opcions = if (cami.isEmpty()) emptyList() else cami.last().fills
 
     // Cada ruta té la seva pròpia pantalla de "Cap d'aquestes"
     var pagina by rememberSaveable(ruta) { mutableStateOf(0) }
     val total = totalPagines(opcions)
 
     PantallaBase {
-        BarraSuperior(
-            onEnrere = onEnrere,
-            textDreta = if (situacioActual != null) "Sortir" else "Nou missatge",
-            onDreta = onNou
-        )
-
-        if (situacioActual != null) {
-            BannerSituacio(situacioActual.text)
-        }
+        BarraSuperior(onEnrere = onEnrere, textDreta = "Nou missatge", onDreta = onNou)
 
         // Camí que ha triat fins ara, per saber on és
         Text(
-            text = if (cami.isEmpty()) "Què vols dir?" else cami.joinToString(" › ") { it.text },
+            text = cami.joinToString(" › ") { it.text },
             fontSize = 26.sp,
             fontWeight = FontWeight.Bold,
             color = Color.Black

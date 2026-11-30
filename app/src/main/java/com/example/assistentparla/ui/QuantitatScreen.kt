@@ -22,7 +22,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.assistentparla.data.situacions
 import com.example.assistentparla.ui.theme.GrisClar
 import com.example.assistentparla.ui.theme.VerdFosc
 import com.example.assistentparla.ui.theme.VermellFosc
@@ -33,24 +32,14 @@ const val MAX_XIFRES = 6
 // Pantalla per escriure un número (per exemple el preu d'un lloguer)
 @Composable
 fun QuantitatScreen(
-    situacio: Int,
     onFet: (String) -> Unit,
     onEnrere: () -> Unit,
     onNou: () -> Unit
 ) {
     var quantitat by rememberSaveable { mutableStateOf("") }
-    val situacioActual = situacions.getOrNull(situacio)
 
     PantallaBase {
-        BarraSuperior(
-            onEnrere = onEnrere,
-            textDreta = if (situacioActual != null) "Sortir" else "Nou missatge",
-            onDreta = onNou
-        )
-
-        if (situacioActual != null) {
-            BannerSituacio(situacioActual.text)
-        }
+        BarraSuperior(onEnrere = onEnrere, textDreta = "Nou missatge", onDreta = onNou)
 
         Text(
             text = "Quants euros?",

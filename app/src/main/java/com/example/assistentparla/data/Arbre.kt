@@ -249,16 +249,6 @@ val respostesRapides = listOf(
     Opcio("nosap", "No ho sé")
 )
 
-// Situacions per entrenar, de més fàcils a més difícils
-val situacions = listOf(
-    Situacio("Estàs trista.", "emocions.tristesa"),
-    Situacio("Tens gana.", "necessitats.gana"),
-    Situacio("Vols anar al lavabo.", "anar.interior.lavabo"),
-    Situacio("Et fa mal el cap.", "salut.dolor.cap"),
-    Situacio("Vols que algú pugi la persiana.", "necessitats.ajuda.persiana.pujar"),
-    Situacio("Vols llogar un habitatge a un client.", "treball.habitatges.lloguer.preu")
-)
-
 // La ruta és la llista d'ids separats per punts, per exemple "menjar.fora.restaurant"
 // Retorna totes les opcions que hi ha en el camí, de la primera a l'última.
 fun trobaCami(ruta: String): List<Opcio> {
