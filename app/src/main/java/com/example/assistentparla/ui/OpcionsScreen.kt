@@ -1,61 +1,71 @@
 package com.example.assistentparla.ui
 
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.assistentparla.data.Opcio
-import com.example.assistentparla.data.opcionsDePagina
-import com.example.assistentparla.data.totalPagines
-import com.example.assistentparla.data.trobaCami
+import com.example.assistentparla.data.opcionsInici
+import com.example.assistentparla.ui.theme.Ambre
 import com.example.assistentparla.ui.theme.GrisFosc
+import com.example.assistentparla.ui.theme.VerdFosc
+import com.example.assistentparla.ui.theme.VermellFosc
 
-// Pantalla que serveix per a totes les categories i subcategories.
-// La ruta diu on som (per exemple "menjar.fora").
+// Pantalla d'opcions (si cami és buit és l'inici)
 @Composable
 fun OpcionsScreen(
-    ruta: String,
+    cami: List<Opcio>,
     onOpcio: (Opcio) -> Unit,
     onEnrere: () -> Unit,
-    onNou: () -> Unit
+    onNou: () -> Unit,
+    onResposta: (String) -> Unit
 ) {
-    val cami = trobaCami(ruta)
-    val opcions = if (cami.isEmpty()) emptyList() else cami.last().fills
+    val esInici = cami.isEmpty()
+    val opcions = if (esInici) opcionsInici else cami.last().fills
 
-    // Cada ruta té la seva pròpia pantalla de "Cap d'aquestes"
-    var pagina by rememberSaveable(ruta) { mutableStateOf(0) }
-    val total = totalPagines(opcions)
+    // Separem les opcions de 6 en 6
+    val pagines = opcions.chunked(6)
+    // Pàgina actual de Cap d'aquestes
+    var pagina by remember(cami) { mutableStateOf(0) }
 
-    PantallaBase {
-        BarraSuperior(onEnrere = onEnrere, textDreta = "Nou missatge", onDreta = onNou)
+    Pantalla {
+        if (esInici) {
+            Titol("Què vols dir?")
+        } else {
+            BarraSuperior(onEnrere, onNou)
+            Titol(cami.joinToString(" › ") { it.text })
+        }
 
-        // Camí que ha triat fins ara, per saber on és
-        Text(
-            text = cami.joinToString(" › ") { it.text },
-            fontSize = 26.sp,
-            fontWeight = FontWeight.Bold,
-            color = Color.Black
-        )
+        Graella(pagines[pagina], onOpcio, Modifier.weight(1f))
 
-        GraellaOpcions(
-            opcions = opcionsDePagina(opcions, pagina),
-            onOpcio = onOpcio,
-            modifier = Modifier.weight(1f)
-        )
-
-        if (total > 1) {
-            Text(
-                text = "Pantalla ${pagina + 1} de $total",
-                fontSize = 16.sp,
-                color = GrisFosc
+        // Només si hi ha més de 6 opcions
+        if (pagines.size > 1) {
+            Text("Pantalla ${pagina + 1} de ${pagines.size}", fontSize = 16.sp, color = GrisFosc)
+            BotoGran(
+                text = "Cap d'aquestes",
+                onClick = { pagina = (pagina + 1) % pagines.size },
+                modifier = Modifier.fillMaxWidth(),
+                colorFons = Ambre,
+                colorText = Color.Black
             )
-            BotoCap(onClick = { pagina = (pagina + 1) % total })
+        }
+
+        // Respostes ràpides a l'inici
+        if (esInici) {
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                BotoGran("Sí", { onResposta("Sí") }, Modifier.weight(1f), VerdFosc)
+                BotoGran("No", { onResposta("No") }, Modifier.weight(1f), VermellFosc)
+                BotoGran("No ho sé", { onResposta("No ho sé") }, Modifier.weight(1f), GrisFosc, midaText = 18.sp)
+            }
         }
     }
 }

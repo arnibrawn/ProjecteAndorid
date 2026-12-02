@@ -2,7 +2,10 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
-    <!-- Necessari per poder fer servir la veu del mòbil (Android 11 o més) -->
+    <!-- Permís per connectar amb Gemini -->
+    <uses-permission android:name="android.permission.INTERNET" />
+
+    <!-- Per poder fer servir la veu del mòbil -->
     <queries>
         <intent>
             <action android:name="android.intent.action.TTS_SERVICE" />

@@ -5,7 +5,7 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 
-// Només tema clar: fons blanc i text negre per tenir el màxim contrast
+// Tema clar amb bon contrast
 private val EsquemaClar = lightColorScheme(
     primary = BlauFosc,
     onPrimary = Color.White,

@@ -1,119 +1,75 @@
 package com.example.assistentparla.ui
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.assistentparla.data.construeixFrase
-import com.example.assistentparla.data.trobaCami
-import com.example.assistentparla.data.trobaOpcio
+import com.example.assistentparla.data.demanaFrase
 import com.example.assistentparla.ui.theme.BlauFosc
 import com.example.assistentparla.ui.theme.GrisClar
 import com.example.assistentparla.ui.theme.GrisFosc
 import com.example.assistentparla.ui.theme.VerdFosc
-import com.example.assistentparla.ui.theme.VermellFosc
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
-// Pantalla final: mostra la frase, deixa triar afirmació o pregunta i la pot llegir en veu alta.
+// Pantalla on la IA fa la frase
 @Composable
 fun MissatgeScreen(
-    ruta: String,
-    quantitat: String,
+    paraules: List<String>,
+    onParla: (String) -> Unit,
     onEnrere: () -> Unit,
     onNou: () -> Unit
 ) {
-    val opcio = trobaOpcio(ruta)
-    val cami = trobaCami(ruta)
-    val veu = rememberVeu()
+    var esPregunta by remember { mutableStateOf(false) }
+    var frase by remember { mutableStateOf("") }
+    var carregant by remember { mutableStateOf(true) }
+    // Serveix per demanar una altra frase
+    var intent by remember { mutableStateOf(0) }
 
-    // Si venim de "Preguntar" ja comencem amb la pregunta
-    var esPregunta by rememberSaveable { mutableStateOf(ruta.startsWith("preguntar")) }
+    // Demanem la frase en un altre fil perquè no es bloquegi la pantalla
+    LaunchedEffect(esPregunta, intent) {
+        carregant = true
+        frase = try {
+            withContext(Dispatchers.IO) { demanaFrase(paraules, esPregunta) }
+        } catch (e: Exception) {
+            // Si falla ho mostrem
+            "No s'ha pogut fer la frase (${e.message}). Prem «Una altra»."
+        }
+        carregant = false
+    }
 
-    val frase = if (opcio == null) "" else construeixFrase(opcio, esPregunta, quantitat)
+    Pantalla {
+        BarraSuperior(onEnrere, onNou)
+        Text(paraules.joinToString(" › "), fontSize = 18.sp, color = GrisFosc)
 
-    PantallaBase {
-        BarraSuperior(onEnrere = onEnrere, textDreta = "Nou missatge", onDreta = onNou)
-
-        // Camí que s'ha seguit
-        Text(
-            text = cami.joinToString(" › ") { it.text },
-            fontSize = 18.sp,
-            color = GrisFosc
-        )
-
-        // Triar si és afirmació o pregunta
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
+        // El botó triat surt en blau
+        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             BotoGran(
-                text = "Afirmació",
-                onClick = { esPregunta = false },
-                modifier = Modifier.weight(1f),
-                colorFons = if (!esPregunta) BlauFosc else GrisClar,
-                colorText = if (!esPregunta) Color.White else Color.Black,
-                midaText = 22.sp
+                "Afirmació", { esPregunta = false }, Modifier.weight(1f),
+                if (!esPregunta) BlauFosc else GrisClar, if (!esPregunta) Color.White else Color.Black
             )
             BotoGran(
-                text = "Pregunta",
-                onClick = { esPregunta = true },
-                modifier = Modifier.weight(1f),
-                colorFons = if (esPregunta) BlauFosc else GrisClar,
-                colorText = if (esPregunta) Color.White else Color.Black,
-                midaText = 22.sp
+                "Pregunta", { esPregunta = true }, Modifier.weight(1f),
+                if (esPregunta) BlauFosc else GrisClar, if (esPregunta) Color.White else Color.Black
             )
         }
 
-        // La frase en gran
-        Card(
-            modifier = Modifier
-                .fillMaxWidth()
-                .weight(1f),
-            colors = CardDefaults.cardColors(containerColor = GrisClar)
-        ) {
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(16.dp),
-                contentAlignment = Alignment.Center
-            ) {
-                Text(
-                    text = frase,
-                    fontSize = 34.sp,
-                    lineHeight = 42.sp,
-                    fontWeight = FontWeight.Bold,
-                    textAlign = TextAlign.Center,
-                    color = Color.Black
-                )
-            }
-        }
+        // Mentre carrega mostrem les paraules
+        Targeta(if (carregant) paraules.joinToString(" · ") + "..." else frase, 34.sp, Modifier.weight(1f))
 
-        if (veu.error != "") {
-            Text(text = veu.error, fontSize = 16.sp, color = VermellFosc)
+        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            BotoGran("Una altra", { intent++ }, Modifier.weight(1f), GrisFosc)
+            BotoGran("Escoltar", { if (!carregant) onParla(frase) }, Modifier.weight(1f), VerdFosc)
         }
-
-        BotoGran(
-            text = "Escoltar",
-            onClick = { veu.parla(frase) },
-            modifier = Modifier.fillMaxWidth(),
-            colorFons = VerdFosc,
-            enabled = veu.preparada
-        )
     }
 }
